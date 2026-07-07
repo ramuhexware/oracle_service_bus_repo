@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oracle SOA Suite Learning Hub: OSB & BPEL Simulator</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Header Panel -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">SOA</div>
+            <div>
+                <h1>Oracle SOA Suite Learning Hub</h1>
+                <span>Oracle Service Bus (OSB) & BPEL Orchestration Simulator</span>
+            </div>
+        </div>
+        <div>
+            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block;"></span>
+                Simulator Active (Java 8 / Port 8082)
+            </span>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav>
+            <div class="nav-item active" data-tab="simulator">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+                Simulation Dashboard
+            </div>
+            <div class="nav-item" data-tab="explorer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                SOA XML Explorer
+            </div>
+            <div class="nav-item" data-tab="concepts">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5v-15z"/></svg>
+                OSB & BPEL Concepts
+            </div>
+            <div class="nav-item" data-tab="comparison">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                OSB vs. BPEL Matrix
+            </div>
+            <div class="nav-item" data-tab="quiz">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01M22 12A10 10 0 1 1 12 2a10 10 0 0 1 10 10z"/></svg>
+                Knowledge Quiz
+            </div>
+        </nav>
+
+        <!-- Main Body -->
+        <main>
+            <!-- TAB: SIMULATOR -->
+            <div id="simulator" class="tab-pane active">
+                <div class="simulator-grid">
+                    <!-- Left: Control Panel -->
+                    <div>
+                        <div class="card">
+                            <h2 class="card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                1. Trigger Order Transaction
+                            </h2>
+                            <form id="order-form">
+                                <div class="form-group">
+                                    <label>Customer Identifier</label>
+                                    <input type="text" id="cust-id" value="CUST-VIP-4402" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Catalog Item</label>
+                                    <select id="item-id">
+                                        <option value="ITEM001">ITEM001: Mobile Smartphone (In Stock)</option>
+                                        <option value="ITEM002">ITEM002: Developer Laptop (Low Stock)</option>
+                                        <option value="ITEM003">ITEM003: Bluetooth Headphones (Out of Stock)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                    <div>
+                                        <label>Quantity</label>
+                                        <input type="number" id="qty" value="1" min="1" required>
+                                    </div>
+                                    <div>
+                                        <label>Unit Price ($)</label>
+                                        <input type="number" id="price" value="1200" min="1" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Customer Class / Segment</label>
+                                    <select id="segment">
+                                        <option value="VIP">VIP Customer (Low Risk Rules)</option>
+                                        <option value="REGULAR">Regular Customer (Standard Check)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 6px; background: rgba(0,0,0,0.2);">
+                                    <label style="color: var(--color-osb);">Simulate OSB Router Inputs</label>
+                                    <label style="font-size: 0.7rem; margin-top: 0.25rem;">Card Number (OSB dynamically routes based on prefix)</label>
+                                    <select id="card-number" style="margin-bottom: 0.5rem;">
+                                        <option value="4111222233334444">4111... (Routes to VisaBusinessService)</option>
+                                        <option value="378282246310005">3782... (Routes to AmexBusinessService)</option>
+                                        <option value="5555666677778888">5555... (Routes to GenericPaymentBS)</option>
+                                        <option value="4111222233339999">4111...9999 (Simulates Payment DECLINE)</option>
+                                    </select>
+                                    <label style="font-size: 0.7rem;">Card Holder Name</label>
+                                    <input type="text" id="card-holder" value="Dr. Alexander Wright">
+                                </div>
+                                <button type="submit" class="btn">Submit Order to BPEL</button>
+                            </form>
+
+                            <!-- Pending Human Task Audit Notification -->
+                            <div class="pending-task-alert" id="pending-task-alert">
+                                <h4 style="color: var(--color-legacy); display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></svg>
+                                    BPEL Dehydrated: Pending Auditor Action
+                                </h4>
+                                <p style="font-size: 0.8rem; margin-top: 0.35rem; color: var(--text-secondary);">
+                                    Order ID: <span id="task-order-id" style="font-family: monospace; color: white;"></span> exceeds $10,000. Resolving Human Task activity...
+                                </p>
+                                <div class="task-actions">
+                                    <button class="btn btn-secondary" id="btn-approve-task" style="flex: 1; padding: 0.4rem; font-size: 0.8rem; background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: #fff;">Approve</button>
+                                    <button class="btn btn-secondary" id="btn-reject-task" style="flex: 1; padding: 0.4rem; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); border-color: var(--error); color: #fff;">Reject</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ActiveMQ Monitor -->
+                        <div class="card" style="padding: 1rem;">
+                            <h3 style="font-size: 0.9rem; font-weight: 600; color: var(--color-jms);">ActiveMQ Queue Inspector</h3>
+                            <div class="queue-box">
+                                <span>Queue: <strong>OrderNotificationQueue</strong></span>
+                                <span class="queue-count" id="activemq-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Visualizer Workspace -->
+                    <div>
+                        <div class="card" style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                                <h2 class="card-title" style="border: none; margin: 0; padding: 0;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                    2. Orchestration Live-Trace Visualizer
+                                </h2>
+                                <button class="btn btn-secondary" id="sync-xml-btn" style="width: auto; padding: 4px 10px; font-size: 11px;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    Sync with XML Source
+                                </button>
+                            </div>
+                            
+                            <div class="visualizer-canvas">
+                                <svg class="visualizer-svg" viewBox="0 0 900 400">
+                                    <!-- Flow lines (connectors) -->
+                                    <path id="line-client" d="M 90 90 L 190 90" class="flow-line" />
+                                    <path id="line-bpel-receive" d="M 230 115 L 230 150" class="flow-line" />
+                                    <path id="line-inv-proxy" d="M 270 90 L 490 90" class="flow-line" />
+                                    <path id="line-inv-soap" d="M 530 90 L 740 90" class="flow-line" />
+                                    <path id="line-pmt-proxy" d="M 270 180 L 490 180" class="flow-line" />
+                                    <path id="line-pmt-xslt" d="M 530 180 L 740 180" class="flow-line" />
+                                    <path id="line-pmt-soap" d="M 780 195 L 780 230" class="flow-line" />
+                                    <path id="line-bpel-human" d="M 230 205 L 230 240" class="flow-line" />
+                                    <path id="line-jms-queue" d="M 230 295 L 230 330" class="flow-line" />
+                                    <path id="line-jms-listener" d="M 270 355 L 490 355" class="flow-line" />
+
+                                    <!-- Client Node -->
+                                    <g id="node-client" class="flow-node">
+                                        <circle cx="50" cy="90" r="30" />
+                                        <text x="50" y="94">Client UI</text>
+                                    </g>
+
+                                    <!-- BPEL Engine Node -->
+                                    <g id="node-bpel-receive" class="flow-node bpel">
+                                        <rect x="190" y="60" width="80" height="55" rx="6" />
+                                        <text x="230" y="93">BPEL</text>
+                                        <text x="230" y="105" style="font-size: 8px;">&lt;receive&gt;</text>
+                                    </g>
+
+                                    <!-- BPEL Stock Check -->
+                                    <g id="node-bpel-stock" class="flow-node bpel">
+                                        <rect x="190" y="150" width="80" height="55" rx="6" />
+                                        <text x="230" y="180">BPEL</text>
+                                        <text x="230" y="192" style="font-size: 8px;">Check Stock</text>
+                                    </g>
+
+                                    <!-- BPEL Human Task Approval -->
+                                    <g id="node-bpel-human" class="flow-node bpel">
+                                        <rect x="190" y="240" width="80" height="55" rx="6" />
+                                        <text x="230" y="270">BPEL</text>
+                                        <text x="230" y="282" style="font-size: 8px;">&lt;humanTask&gt;</text>
+                                    </g>
+
+                                    <!-- OSB Inventory Virtual Proxy -->
+                                    <g id="node-inv-proxy" class="flow-node osb">
+                                        <rect x="490" y="60" width="80" height="55" rx="6" />
+                                        <text x="530" y="90">OSB</text>
+                                        <text x="530" y="102" style="font-size: 8px;">Inventory Proxy</text>
+                                    </g>
+
+                                    <!-- Legacy Inventory Service -->
+                                    <g id="node-inv-soap" class="flow-node legacy">
+                                        <rect x="740" y="60" width="100" height="55" rx="6" />
+                                        <text x="790" y="90">Legacy SOAP</text>
+                                        <text x="790" y="102" style="font-size: 8px;">Inventory WS</text>
+                                    </g>
+
+                                    <!-- OSB Payment Virtual Proxy -->
+                                    <g id="node-pmt-proxy" class="flow-node osb">
+                                        <rect x="490" y="150" width="80" height="55" rx="6" />
+                                        <text x="530" y="175">OSB</text>
+                                        <text x="530" y="187" style="font-size: 8px;">Payment Proxy</text>
+                                    </g>
+
+                                    <!-- OSB Pipeline Stage (Transform/WS-Security) -->
+                                    <g id="node-pmt-xslt" class="flow-node osb">
+                                        <rect x="490" y="240" width="80" height="55" rx="6" />
+                                        <text x="530" y="268">OSB Pipeline</text>
+                                        <text x="530" y="280" style="font-size: 8px;">XSLT &amp; WSSE</text>
+                                    </g>
+
+                                    <!-- OSB Route / Business Service -->
+                                    <g id="node-pmt-route" class="flow-node osb">
+                                        <rect x="490" y="325" width="80" height="55" rx="6" />
+                                        <text x="530" y="353">OSB Route</text>
+                                        <text x="530" y="365" style="font-size: 8px;">Dynamic Router</text>
+                                    </g>
+
+                                    <!-- Legacy Payment SOAP Service -->
+                                    <g id="node-pmt-soap" class="flow-node legacy">
+                                        <rect x="740" y="150" width="100" height="55" rx="6" />
+                                        <text x="790" y="180">Legacy SOAP</text>
+                                        <text x="790" y="192" style="font-size: 8px;">Payment WS</text>
+                                    </g>
+
+                                    <!-- ActiveMQ Broker Queue Node -->
+                                    <g id="node-jms-queue" class="flow-node jms">
+                                        <circle cx="230" cy="355" r="25" />
+                                        <text x="230" y="358">ActiveMQ</text>
+                                    </g>
+
+                                    <!-- JMS Notification Consumer Node -->
+                                    <g id="node-jms-listener" class="flow-node jms">
+                                        <rect x="490" y="325" width="80" height="55" rx="6" style="display: none;" />
+                                        <!-- Shared location, logic mapped to OSB Route coordinate visually -->
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Terminal Output console -->
+                        <div class="card" style="margin:0;">
+                            <h3 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem;">3. Middleware Execution Logs (WS Context Trace)</h3>
+                            <div class="console-log" id="log-console">
+                                <div class="console-entry"><span class="timestamp">[SYSTEM]</span> Awaiting order injection...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: XML EXPLORER -->
+            <div id="explorer" class="tab-pane">
+                <div class="card">
+                    <h2 class="card-title">Oracle SOA Suite Code Artifact Explorer</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        Explore actual production-standard XML definitions used to build the SOA composite. Click on any file to inspect the schemas, orchestration definitions, or pipeline route files.
+                    </p>
+                    <div class="explorer-layout">
+                        <!-- Left: File list tree -->
+                        <div class="file-tree">
+                            <div style="font-weight: bold; font-size: 0.8rem; text-transform: uppercase; color: var(--accent); padding-bottom: 0.5rem;">Composite Project</div>
+                            <div class="tree-node active" data-file="composite.xml">📄 composite.xml</div>
+                            
+                            <div style="font-weight: bold; font-size: 0.8rem; text-transform: uppercase; color: var(--color-bpel); margin-top: 0.75rem; padding-bottom: 0.5rem;">BPEL Components</div>
+                            <div class="tree-node" data-file="OrderOrchestration.bpel">📄 OrderOrchestration.bpel</div>
+                            
+                            <div style="font-weight: bold; font-size: 0.8rem; text-transform: uppercase; color: var(--color-osb); margin-top: 0.75rem; padding-bottom: 0.5rem;">OSB Components</div>
+                            <div class="tree-node" data-file="PaymentPipeline.pipeline">📄 PaymentPipeline.pipeline</div>
+                            <div class="tree-node" data-file="PaymentProxy.proxy">📄 PaymentProxy.proxy</div>
+                            
+                            <div style="font-weight: bold; font-size: 0.8rem; text-transform: uppercase; color: var(--color-legacy); margin-top: 0.75rem; padding-bottom: 0.5rem;">WSDL Interfaces</div>
+                            <div class="tree-node" data-file="PaymentService.wsdl">📄 PaymentService.wsdl</div>
+                            <div class="tree-node" data-file="InventoryService.wsdl">📄 InventoryService.wsdl</div>
+                        </div>
+
+                        <!-- Right: XML Viewer -->
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span id="active-file-name">composite.xml</span>
+                                <span>XML Syntax - Read Only</span>
+                            </div>
+                            <div class="code-editor" id="xml-editor">
+                                <!-- Loaded dynamically via app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: CONCEPTS -->
+            <div id="concepts" class="tab-pane">
+                <div class="card">
+                    <h2 class="card-title">Core Concepts: Oracle SOA Suite</h2>
+                    
+                    <div class="alert-box">
+                        <strong>What is Service-Oriented Architecture (SOA)?</strong><br>
+                        SOA is a design style that makes software components reusable and interoperable via service interfaces. The Oracle SOA Suite compiles service components (BPEL, OBR, Human Workflow) into unified enterprise units called **Composites**.
+                    </div>
+
+                    <div class="concept-grid">
+                        <div class="card" style="background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.04);">
+                            <h3 style="color: var(--color-osb); margin-bottom: 0.5rem;">Oracle Service Bus (OSB)</h3>
+                            <p style="font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary);">
+                                OSB is a lightweight, stateless integration platform. It acts as an **Enterprise Service Bus (ESB)** providing service virtualization, high-performance routing, message transformation, and transport protocol switching.
+                            </p>
+                            <div style="margin-top: 1rem;">
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Proxy vs. Business Services <span>+</span></div>
+                                    <div class="accordion-content">
+                                        - <strong>Proxy Services</strong>: Inbound interfaces exposed to clients (what clients call). They implement message pipelines for processing.<br>
+                                        - <strong>Business Services</strong>: Outbound definitions that point to the physical backend services (REST/SOAP/Mainframe).
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Message Flow Pipelines <span>+</span></div>
+                                    <div class="accordion-content">
+                                        Pipelines are sequences of request and response processing stages. Key nodes include:<br>
+                                        - <strong>Pipeline Pairs</strong>: Standard request/response processing segments.<br>
+                                        - <strong>Branch Nodes</strong>: Conditional branching based on XPath value.<br>
+                                        - <strong>Route Nodes</strong>: Delivers message to a business service.
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Transformation & WS-Security <span>+</span></div>
+                                    <div class="accordion-content">
+                                        - <strong>XQuery & XSLT</strong>: Used to map variables dynamically across different schemas.<br>
+                                        - <strong>OWSM Policies</strong>: WS-Security policies intercept headers to encrypt, decrypt, or validate UsernameToken credentials.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="background: rgba(255,255,255,0.01); border-color: rgba(255,255,255,0.04);">
+                            <h3 style="color: var(--color-bpel); margin-bottom: 0.5rem;">BPEL Process Manager</h3>
+                            <p style="font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary);">
+                                BPEL (Business Process Execution Language) is the standard for web service orchestration. Unlike OSB, BPEL is **stateful**, meaning it coordinates long-running flows and persists transaction states in the database during periods of inactivity.
+                            </p>
+                            <div style="margin-top: 1rem;">
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Core Orchestration Activities <span>+</span></div>
+                                    <div class="accordion-content">
+                                        - <strong>&lt;receive&gt;</strong>: Waits for an incoming request to start the process.<br>
+                                        - <strong>&lt;invoke&gt;</strong>: Makes a call to an external service reference.<br>
+                                        - <strong>&lt;reply&gt;</strong>: Sends a synchronous response back to the client.<br>
+                                        - <strong>&lt;assign&gt;</strong>: Copies values across variables.<br>
+                                        - <strong>&lt;flow&gt;</strong>: Executes actions in parallel.
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Dehydration & De-hydration Store <span>+</span></div>
+                                    <div class="accordion-content">
+                                        If a BPEL process blocks (e.g. waits for an asynchronous response or human action), it **dehydrates** by saving its full execution state (variables, call stack) to the SOAINFRA database. When resumed, it **rehydrates** from database storage.
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <div class="accordion-header">Fault Handlers & Catch Blocks <span>+</span></div>
+                                    <div class="accordion-content">
+                                        BPEL provides structured exception blocks using <code>&lt;faultHandlers&gt;</code> and <code>&lt;catch&gt;</code> activities, enabling transaction rollback, recovery triggers, or compensation loops when business faults arise.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: COMPARISON -->
+            <div id="comparison" class="tab-pane">
+                <div class="card">
+                    <h2 class="card-title">Architectural Matrix: OSB vs. BPEL</h2>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        A critical enterprise architectural decision is choosing when to use OSB (Service Bus) versus when to use BPEL (Orchestrator). The general rule of thumb is: **Virtualize with OSB, Orchestrate with BPEL**.
+                    </p>
+                    
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th>Capability / Aspect</th>
+                                <th style="color: var(--color-osb);">Oracle Service Bus (OSB)</th>
+                                <th style="color: var(--color-bpel);">BPEL Process Manager</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>State Management</strong></td>
+                                <td>Stateless (No memory persisted across calls). Very high throughput.</td>
+                                <td>Stateful (Saves state, supports dehydration). Suitable for long-running tasks.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Primary Design Pattern</strong></td>
+                                <td>Service virtualization, protocol translation, load balancing, proxy gateways.</td>
+                                <td>Process orchestration, business logic flow coordination, complex sequences.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Human Workflow / Approval</strong></td>
+                                <td>Not supported.</td>
+                                <td>Supported natively (Human Tasks, worklist application).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity of Logic</strong></td>
+                                <td>Simple pipeline actions (Transform, Assign, Route). No complex loops or forks.</td>
+                                <td>High complexity (Parallel execution, wait conditions, switch, loops).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Performance</strong></td>
+                                <td>Extremely fast, low latency, low CPU/Memory footprints.</td>
+                                <td>Heavier resource consumption due to database dehydration operations.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Transaction Lifespan</strong></td>
+                                <td>Transient (Sub-second execution times).</td>
+                                <td>Long-lived (Can run for seconds, hours, or days).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="alert-box" style="background: rgba(245, 158, 11, 0.08); border-color: var(--color-legacy); margin-top: 2rem;">
+                        <strong>Architectural Best Practice (Hybrid Pattern)</strong><br>
+                        In a production system, do not wire BPEL processes directly to physical endpoints. Instead, make the BPEL orchestrator invoke an OSB **Proxy Service**, and let the OSB mediate, secure, and route the message to the physical **Business Service**. This isolates the orchestration logic from changes in physical endpoint URLs or security protocols.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: QUIZ -->
+            <div id="quiz" class="tab-pane">
+                <div class="card quiz-container">
+                    <h2 class="card-title" style="color: var(--accent);">SOA Suite Knowledge Test</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Test your understanding of Oracle Service Bus pipeline designs, BPEL orchestration models, and enterprise integration patterns.
+                    </p>
+                    <div id="quiz-body">
+                        <!-- Loaded dynamically via app.js -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for XML Payloads -->
+    <div class="modal-overlay" id="payload-modal">
+        <div class="modal-content">
+            <div class="code-header" style="background: var(--bg-card);">
+                <strong id="modal-title" style="color: var(--accent);">SOAP XML Message Context</strong>
+                <button class="btn btn-secondary" id="modal-close" style="width: auto; padding: 2px 8px; font-size: 11px;">Close</button>
+            </div>
+            <pre class="modal-body" id="modal-xml"></pre>
+        </div>
+    </div>
+
+    <!-- Load App Definitions and Logic -->
+    <script src="js/xml-definitions.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

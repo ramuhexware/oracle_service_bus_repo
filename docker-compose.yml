@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  activemq:
+    image: rmohr/activemq:latest
+    container_name: oracle-activemq-broker
+    ports:
+      - "61616:61616"  # OpenWire JMS Port
+      - "8161:8161"    # Web Console Port (admin/admin)
+    environment:
+      - ACTIVEMQ_ADMIN_USER=admin
+      - ACTIVEMQ_ADMIN_PASSWORD=admin
+    restart: unless-stopped
